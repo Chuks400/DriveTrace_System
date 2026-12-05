@@ -1,160 +1,400 @@
-# DriveTrace — Embedded Speed History and Pre-Stop Event Recorder
+# DriveTrace — Multi-Sensor Speed History and Pre-Stop Event Recorder
 
-**Project topic:** DriveTrace: Multi-Sensor Tamper-Evident Speed History and Pre-Stop Event Recorder
+DriveTrace is an embedded systems project designed to monitor vehicle speed, detect speed-limit exceedances and preserve journey information for later analysis.
 
-DriveTrace is an ESP32-S3-based embedded-systems project designed to measure vehicle speed, preserve what happened before a vehicle stopped, flag configured speed-limit exceedances, and retain journey records for later review. The current **Phase 4 software demonstrator** runs on a Windows PC without physical hardware. A proposed on-bike display and standalone logger are represented by software and untested firmware examples.
+Conventional speedometers display a vehicle's current speed but do not necessarily retain information about its previous movement. When a vehicle stops, important information about its speed immediately before stopping may be lost.
 
-**Current status:** PC dashboard, simulation, stop-event recording, CSV journey history, CSV import/export, sample hardware-packet replay, and browser TFT preview are implemented. **Real ESP32-S3 hardware operation is not yet validated.**
+DriveTrace addresses this challenge by combining multi-sensor data collection, real-time speed monitoring, event recording and journey history analysis. The system is designed around the ESP32-S3 microcontroller, with a browser-based dashboard for monitoring and reviewing recorded information.
 
-## How the complete system is intended to work
+The project explores practical applications of embedded systems, Internet of Things (IoT), sensor integration and data integrity in transportation safety.
 
-1. **Measure movement:** A Hall-effect sensor stays fixed to the bike's fork/frame. A small magnet turns with the wheel and passes the sensor once per revolution (or as configured). The ESP32-S3 calculates speed using the measured wheel circumference and pulse timing/counts. No sensor wire rotates with the wheel.
-2. **Cross-check conditions:** The IMU reports acceleration/movement; outdoor GPS provides an independent speed estimate when it has a valid fix. Disagreement is a diagnostic, not proof of tampering.
-3. **Show information on the bike:** The proposed 2.4-inch TFT shows current speed, set speed limit, peak speed, pre-stop information, and recording status. This is currently **a functional browser preview**, not a tested physical TFT.
-4. **Preserve stop events:** When a stop occurs, DriveTrace saves the preceding speed, recent peak speed, timestamp, overspeed status, and a short speed-history window.
-5. **Record whole journeys:** The intended standalone ESP32-S3 writes timestamped samples to microSD while the bike travels, even when far away from the PC. The current PC prototype logs journeys from simulated or received USB speed samples.
-6. **Review later on the PC:** After a ride, a microSD CSV can be imported into the DriveTrace dashboard to display the full speed graph, duration, estimated distance and peak. Imported external files are explicitly marked **unverified**.
+## Project Objectives
 
-The laptop is not required in the **planned standalone design**, but that functionality needs real electronics, firmware compilation, power testing, mounting and calibration before it can be demonstrated on an e-bike. Journey length is limited by practical storage, battery life and reliability—not a fixed minimum number of kilometres.
+- Monitor vehicle speed in real time.
+- Detect configured speed-limit exceedances.
+- Preserve speed information immediately before a vehicle stops.
+- Record complete vehicle journeys for subsequent analysis.
+- Integrate multiple sensors for movement and speed assessment.
+- Explore tamper-evident mechanisms for recorded events.
+- Develop an accessible dashboard for reviewing vehicle telemetry.
+- Support standalone vehicle monitoring without continuous computer connectivity.
 
-## Run the current software on Windows
+## Key Features
 
-**One consolidated project folder:**
+- Real-time speed monitoring dashboard.
+- Configurable speed-limit alerts.
+- Automatic stop-event detection.
+- Pre-stop speed recording.
+- Recent peak speed tracking.
+- Real-time speed history visualization.
+- Complete journey recording.
+- CSV data import and export.
+- HMAC-SHA256 event integrity verification.
+- Simulated multi-sensor telemetry.
+- Browser-based TFT display preview.
+- ESP32-S3 firmware examples.
+- Virtual hardware simulation using Wokwi.
 
-```text
-E:\Downloads\all embedded\DriveTrace\DriveTrace_System
+## System Architecture
+
+DriveTrace combines embedded hardware, sensor data processing, local storage and a software dashboard.
+
+### 1. Wheel Speed Measurement
+
+A Hall-effect sensor detects magnetic pulses generated as the vehicle's wheel rotates.
+
+The intended embedded system calculates vehicle speed using the wheel circumference and the timing or frequency of detected pulses.
+
+The magnet rotates with the wheel, while the Hall-effect sensor remains securely mounted on the stationary vehicle frame.
+
+### 2. Multi-Sensor Monitoring
+
+The proposed system integrates additional sensors to provide complementary movement information.
+
+- **Hall-effect sensor:** Measures wheel rotation.
+- **Inertial Measurement Unit (IMU):** Measures acceleration and movement.
+- **GPS module:** Provides an independent speed estimate when a valid GPS fix is available.
+- **Real-Time Clock (RTC):** Provides timestamps for recorded events.
+
+Differences between sensor readings can help identify potential measurement inconsistencies, although they do not independently establish sensor tampering.
+
+### 3. Pre-Stop Event Recording
+
+One of the central features of DriveTrace is its ability to preserve speed information before a vehicle comes to a stop.
+
+When a stop event is detected, the system records:
+
+- Event timestamp.
+- Speed immediately preceding the stop.
+- Recent peak speed.
+- Configured speed limit.
+- Speed-limit exceedance status.
+- Recent speed history.
+
+This information allows users to review vehicle movement even after the current speed has returned to zero.
+
+### 4. Journey Recording
+
+DriveTrace supports complete journey recording rather than monitoring individual events alone.
+
+The software records timestamped speed samples and provides a historical overview of vehicle movement, including journey duration, estimated distance and peak speed.
+
+The proposed standalone embedded implementation uses a microSD card to retain journey information without requiring continuous connectivity to a computer.
+
+### 5. Data Integrity
+
+The software prototype implements HMAC-SHA256 to verify the integrity of locally generated event records.
+
+This mechanism helps detect changes to protected records after their creation.
+
+However, the current implementation uses a locally stored demonstration key and does not provide certified or hardware-backed evidence of vehicle speed.
+
+External CSV files are explicitly identified as unverified imports.
+
+## Hardware Components
+
+The proposed embedded implementation uses the following components:
+
+| Component | Purpose |
+|---|---|
+| ESP32-S3 | Main microcontroller and sensor processing |
+| Hall-effect sensor | Wheel rotation detection |
+| Wheel magnet | Generates magnetic detection pulses |
+| IMU | Acceleration and movement monitoring |
+| GPS module | Independent speed estimation |
+| 2.4-inch TFT display | On-vehicle speed and event information |
+| RTC module | Event and journey timestamps |
+| microSD card module | Local journey data storage |
+| Power supply | Standalone system operation |
+
+## Technologies Used
+
+| Category | Technologies |
+|---|---|
+| Embedded Systems | ESP32-S3, Arduino |
+| Programming | Python, C/C++, JavaScript |
+| Frontend | HTML, CSS, JavaScript |
+| Sensor Integration | Hall-effect sensor, IMU, GPS |
+| Communication | USB serial telemetry, local HTTP |
+| Data Storage | CSV, JSON, microSD |
+| Data Integrity | HMAC-SHA256 |
+| Hardware Simulation | Wokwi |
+| Software Testing | Python unittest |
+| Version Control | Git, GitHub |
+
+## DriveTrace Dashboard
+
+The browser-based dashboard provides an interactive environment for monitoring and reviewing vehicle speed information.
+
+Its main functions include:
+
+- Live vehicle speed display.
+- Configurable speed-limit monitoring.
+- Recent 30-second speed history.
+- Peak speed tracking.
+- Latest stop-event information.
+- Historical event records.
+- Complete journey visualization.
+- Journey duration and estimated distance.
+- CSV import and export.
+- On-vehicle TFT display preview.
+
+The dashboard supports simulated telemetry and recorded sample data, allowing the software to be demonstrated without physical hardware.
+
+## Installation and Usage
+
+### Requirements
+
+- Python 3
+- Modern web browser
+- Windows PowerShell or a compatible terminal
+
+The standard simulation mode does not require external Python dependencies, an internet connection or physical sensors.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Chuks400/DriveTrace_System.git
+cd DriveTrace_System
 ```
 
-1. Open that folder in File Explorer.
-2. Click the address bar, type `powershell`, and press Enter.
-3. Run:
+### 2. Start the Application
 
-   ```powershell
-   py main.py
-   ```
+```bash
+python main.py
+```
 
-4. Open **http://127.0.0.1:8765** in Chrome.
-5. Keep PowerShell open while using the dashboard. Stop the application with **Ctrl+C**.
-
-Simulation and sample replay use Python's standard library and do not require an internet connection, database or ESP32. Do **not** use the previously removed `.cmd` launcher: Windows Smart App Control may block downloaded scripts. Only one process can listen on port 8765 at a time.
-
-To test the synthetic ESP32 sensor-data path instead, stop the server and run:
+On Windows, the Python launcher can also be used:
 
 ```powershell
-py main.py --replay-hardware
+py main.py
 ```
 
-This displays **OFFLINE REPLAY** and never claims that real sensors are attached. The optional physical USB receiver uses `py main.py --serial-port COM5` (replace COM5 with the actual device port) and requires `pip install -r requirements-hardware.txt`. It has **not** been validated with a real board.
+Open your browser and visit:
 
-## Teacher demonstration — approximately 3 minutes
+http://127.0.0.1:8765
 
-| Step | What to show | What it demonstrates |
-|---|---|---|
-| 1 | Open the dashboard at `http://127.0.0.1:8765` | Phase 4 software prototype; labelled SIMULATION MODE |
-| 2 | Click **Run automatic demonstration** | Synthetic acceleration, a 70 km/h peak, and exceedance of the example 50 km/h configured threshold |
-| 3 | Open **Latest stop evidence** and **Event history** | Pre-stop speed, timestamp, recent peak, overspeed and local event-integrity check |
-| 4 | Show **Speed history** | The recent 30-second speed trace and configured limit |
-| 5 | Scroll to **On-bike TFT screen preview** | Proposed display with current speed, peak, limit, pre-stop value and recording status |
-| 6 | Open **Complete journey history** | Select a saved PC journey for complete graph, duration, estimated distance and **Export CSV** |
-| 7 | Click **Load sample ride** | Import a fictional microSD-style 2 minute 30 second ride; show 70 km/h peak and approximately 2.0 km estimated distance |
-| 8 | Point out the **Unverified import** label | External CSV files are displayed but not authenticated as physical measurements |
+### 3. Run the Automatic Demonstration
 
-**Presentation explanation:** "DriveTrace is designed to record vehicle speed while moving and retain speed evidence even after the bike stops. It also keeps an entire ride for later PC review. Today I am demonstrating the tested software and simulated sensor input. The final step is to connect and calibrate the ESP32-S3 hardware."
+Select **Run automatic demonstration** from the dashboard.
 
-For speaking notes, see [docs/TEACHER_DEMO.md](docs/TEACHER_DEMO.md).
+The demonstration generates simulated acceleration, speed-limit exceedance, braking and stopping events.
 
-## What is implemented vs what is pending
+Users can inspect the resulting speed history, pre-stop records and journey information.
 
-| Function | Current status |
+### 4. Replay Simulated Hardware Telemetry
+
+```bash
+python main.py --replay-hardware
+```
+
+This mode replays synthetic sensor packets representing Hall-effect sensor, IMU and GPS information.
+
+The dashboard identifies the data source as **OFFLINE REPLAY** to distinguish simulated measurements from physical sensor readings.
+
+### 5. USB Serial Integration
+
+Install the optional hardware dependencies:
+
+```bash
+pip install -r requirements-hardware.txt
+```
+
+Start the serial receiver:
+
+```bash
+python main.py --serial-port COM5
+```
+
+Replace `COM5` with the appropriate serial port for your device.
+
+Physical USB telemetry integration requires compatible firmware and hardware validation.
+
+## Virtual Hardware Simulation
+
+DriveTrace includes an ESP32-S3 virtual circuit for hardware development and experimentation using Wokwi.
+
+The simulation files are available in:
+
+```text
+hardware/wokwi/
+```
+
+| File | Description |
 |---|---|
-| Browser live-speed gauge and limit alert | Implemented; simulation tested |
-| Recent 30-second chart and pre-stop records | Implemented; automated tests |
-| Local event HMAC-SHA256 integrity check | Implemented for PC-generated records; demo protection only |
-| Full PC journey CSV recording and history view | Implemented; automated tests |
-| microSD-format CSV import and export | Implemented; external imports marked unverified |
-| TFT screen in browser | Implemented preview only |
-| Synthetic Hall, IMU and GPS packet replay | Implemented; no hardware needed |
-| ESP32-S3 USB serial / Hall + IMU + GPS starter | Source included; real board testing pending |
-| Standalone ESP32 TFT + RTC + microSD example | Source included; compilation/wiring/physical tests pending |
-| Actual e-bike calibration, power and tamper detection | Pending |
+| `sketch.ino` | ESP32-S3 firmware |
+| `diagram.json` | Virtual circuit configuration |
+| `libraries.txt` | Required Arduino libraries |
 
-**Integrity limitation:** The current HMAC verifies PC-generated records using a key stored locally under `data/secret.key`. It cannot establish that an imported CSV is genuine, and it is not certified evidence of vehicle speed. Device-side cryptographic protections and secure key management are future engineering work.
+To configure the simulation, open [Wokwi ESP32-S3](https://wokwi.com/projects/new/esp32-s3) and import the corresponding project files.
 
-## Data, CSV import and storage
+The virtual circuit is designed to support:
 
-- `data/events/`: locally saved stop and simulated tamper events (JSON).
-- `data/journeys/`: local journey CSV files and their JSON summaries.
-- `data/secret.key`: local demonstration HMAC key, **never upload or commit**.
-- `samples/teacher_ride_sdcard.csv`: fictional ride sample for **Load sample ride**.
-- External CSV files are validated on import and displayed as **UNVERIFIED_IMPORT**.
+- Automatic driving demonstrations.
+- Simulated acceleration.
+- Simulated braking.
+- Stop-event generation.
+- Wheel pulse generation.
+- Speed-limit warnings.
+- TFT speed visualization.
+- Sensor and storage interface experimentation.
 
-Basic CSV headers:
+The virtual wheel generates synthetic electrical pulses to represent wheel rotation.
+
+The Wokwi environment and PC dashboard are separate components and do not automatically exchange telemetry.
+
+See the [Wokwi Simulation Guide](hardware/wokwi/README.md) for additional information.
+
+## Journey Data Format
+
+DriveTrace stores journey information using structured CSV records.
+
+Example:
 
 ```csv
 timestamp_utc,speed_kmh,source,gps_speed_kmh,wheel_pulses,imu_ax_g,imu_ay_g,imu_az_g
 2026-11-23T10:30:00+00:00,12.50,HARDWARE,12.20,5,0.02,0.00,0.98
 ```
 
-The importer requires timezone-aware `timestamp_utc` and nonnegative `speed_kmh`. CSV import accepts at most 8 MB and 200,000 records; timestamps must be chronological. Estimated distance integrates sampled speeds over time; it is not yet a calibrated odometer reading.
+This example illustrates the expected data format rather than a verified physical measurement.
 
-**Privacy and Git:** The entire `data/` directory, including journey logs and the HMAC key, is excluded by `.gitignore`. No ride histories or secrets should be published.
+The recorded information can support speed history visualization, movement analysis and journey reconstruction.
 
-## Project files
+Imported CSV files must contain valid chronological timestamps and nonnegative speed values.
 
-| File or directory | Role |
+Estimated journey distance is calculated from sampled speed measurements and should not be interpreted as a calibrated odometer reading.
+
+## Project Structure
+
+| File or Directory | Description |
 |---|---|
-| `main.py` | Local HTTP server, simulation and telemetry API |
-| `drivetrace_core.py` | Stop-event logic and integrity checks |
-| `journey_store.py` | Whole-journey CSV and summary storage |
-| `static/` | Responsive dashboard, JavaScript and styling |
-| `hardware/drivetrace_esp32s3.ino` | ESP32-S3 USB sensor telemetry starter |
-| `hardware/standalone_esp32s3_tft_sd/` | Untested standalone TFT + microSD example |
-| `docs/WIRING_PHASE3.md` | Provisional wiring plan |
-| `docs/PHASE4_HARDWARE_NOTES.md` | Hardware limitations and integration details |
-| `docs/TEACHER_DEMO.md` | Short classroom demonstration script |
-| `HARDWARE_LIST.md` and `DriveTrace_Hardware.pdf` | Teacher hardware purchase list |
-| `tests/` | Python automated tests |
-| `samples/` | Fictional replay and CSV files |
+| `main.py` | Local application server, simulation and telemetry API |
+| `drivetrace_core.py` | Speed monitoring, stop-event detection and integrity verification |
+| `journey_store.py` | Journey recording and CSV storage |
+| `static/` | Dashboard interface and visualization |
+| `hardware/` | ESP32-S3 firmware and hardware examples |
+| `hardware/wokwi/` | Virtual embedded hardware simulation |
+| `docs/` | Technical documentation and hardware integration guides |
+| `tests/` | Automated software tests |
+| `samples/` | Fictional journey and telemetry samples |
+| `data/` | Locally generated event records and journey information |
+| `HARDWARE_LIST.md` | Hardware component specifications |
 
-**Hardware safety:** ESP32-S3 pins use 3.3 V logic. The wheel magnet rotates; the wired Hall sensor must remain on the stationary frame. Confirm the exact board pinout and voltage compatibility before wiring. The MPU6050 and DS3231 may both use I²C address 0x68 unless configured differently. Bench-test everything before mounting it on a bicycle.
+## Software Testing
 
-## Test the application
+Run the automated test suite from the project directory:
 
-From the project directory:
-
-```powershell
-py -m unittest discover -s tests -v
+```bash
+python -m unittest discover -s tests -v
 ```
 
-The consolidated application passed **24 automated tests** locally on 23 November 2026, covering the recorder, telemetry replay, CSV journeys, import validation and HTTP APIs. These tests do not substitute for physical sensor calibration or device safety tests.
+The software prototype passed **24 automated tests on November 23, 2026**, covering:
 
-## Source control
+- Stop-event recording.
+- Event integrity verification.
+- Simulated telemetry processing.
+- Journey recording.
+- CSV import validation.
+- HTTP API functionality.
 
-This is the **single maintained local project**. Older Phase 1/2/3/4 duplicate folders were removed after merging the Phase 4 features. Keep working in:
+These results establish the functionality of the tested software components but do not replace physical hardware testing, sensor calibration or device safety validation.
 
-```text
-E:\Downloads\all embedded\DriveTrace\DriveTrace_System
-```
+## Implementation Status
 
-GitHub repository: **[Chuks400/DriveTrace_System](https://github.com/Chuks400/DriveTrace_System)**
+| Component | Status |
+|---|---|
+| Real-time browser dashboard | Implemented |
+| Speed-limit alerts | Implemented |
+| Pre-stop event recording | Implemented |
+| Journey history | Implemented |
+| CSV import and export | Implemented |
+| Local HMAC-SHA256 verification | Implemented |
+| Synthetic sensor telemetry | Implemented |
+| Browser TFT display | Implemented as a preview |
+| Wokwi circuit | Configured; diagram validation completed |
+| ESP32-S3 firmware | Starter implementation available |
+| Physical sensor integration | Requires hardware validation |
+| Standalone embedded logging | Requires hardware validation |
+| Physical vehicle calibration | Pending in the documented version |
 
-Branch: `main`. Use GitHub Desktop to commit and push subsequent changes. The repository is already initialized and connected to `origin`; **do not create another repository**. Keep `data/` private.
+## Privacy and Security
 
-## Next milestone
+DriveTrace is designed to retain journey information locally.
 
-1. Receive the teacher-supplied ESP32-S3, Hall sensor, magnet, IMU, GPS, TFT, microSD, RTC and power components.
-2. Confirm actual pinouts, I²C addresses, display interface and power requirements.
-3. Compile and flash the ESP32 sketches; test each component on a bench.
-4. Calibrate wheel circumference and compare speed sources on a stationary test wheel.
-5. Validate standalone logging, stop detection, timestamps and PC import.
-6. Mount securely on the e-bike and perform cautious, low-speed tests in a controlled location.
+Locally generated event records, journey histories and integrity verification keys are stored within the `data/` directory.
 
-**Project state:** Ready for a software demonstration; physical embedded integration remains to be completed.
+This directory is excluded from version control to prevent the accidental publication of private journey information and cryptographic keys.
 
-## Virtual hardware simulation (Wokwi)
+External journey files are treated as unverified data sources.
 
-The existing repository includes the Wokwi ESP32-S3 circuit in [hardware/wokwi/](hardware/wokwi/). Its `sketch.ino` is the firmware, `diagram.json` is the circuit wiring, and `libraries.txt` lists Arduino libraries. See the [simulator guide](hardware/wokwi/README.md). This is not another DriveTrace application.
+Future hardware implementations require secure key management, device-side integrity protection and additional security testing.
 
-To run: open [Wokwi ESP32-S3](https://wokwi.com/projects/new/esp32-s3), copy `sketch.ino` and `diagram.json` into their matching editor tabs, install the three libraries in `libraries.txt`, then press Start Simulation. Use the circuit's **Auto Demo**, **Accelerate +10**, **Brake -10**, and **Stop** buttons. GPIO6 generates synthetic wheel-magnet pulses read by the ESP32 interrupt on GPIO4. The virtual TFT shows measured wheel speed, the peak, pre-stop speed, limit and warning. The MPU6050, RTC stand-in and microSD provide additional sensor and logging interfaces.
+## Potential Applications
 
-**Test status:** The Wokwi CLI diagram linter passed on 23 November 2026 with one informational notice about the S3 board. Wokwi accepted a simulator build into its queue, but compilation and firmware execution are **not yet confirmed**. The virtual wheel is a simulated electrical pulse source rather than an animated car or a calibrated physical speed sensor. The PC dashboard at `http://127.0.0.1:8765` is separate and does not automatically connect to the Wokwi browser.
+- Electric bicycle speed monitoring.
+- Vehicle journey analysis.
+- Transportation safety research.
+- Configurable speed-limit monitoring.
+- Embedded vehicle telemetry.
+- Internet of Things research.
+- Fleet monitoring research.
+- Sensor-based movement analysis.
+- Pre-stop event reconstruction.
+- Embedded systems education.
+
+## Current Limitations
+
+DriveTrace is an academic embedded systems prototype rather than a certified vehicle monitoring or traffic enforcement device.
+
+The documented software demonstration uses simulated or replayed sensor information. Physical speed measurement requires appropriate hardware integration and calibration.
+
+The current integrity mechanism cannot independently establish the authenticity of imported journey records or guarantee that physical measurements have not been manipulated.
+
+GPS accuracy, sensor positioning, wheel circumference, sampling frequency, power stability and environmental conditions may affect the performance of a physical implementation.
+
+The system's speed-limit alerts are based on user-configured thresholds and do not independently determine applicable traffic regulations.
+
+## Future Development
+
+- Complete standalone ESP32-S3 hardware integration.
+- Physical TFT display integration.
+- Wireless telemetry and remote monitoring.
+- Real-time microSD journey recording.
+- Improved multi-sensor speed estimation.
+- Hardware-backed cryptographic protection.
+- Secure device identity and authentication.
+- Advanced tamper detection.
+- GPS-based journey mapping.
+- Mobile dashboard integration.
+- Power consumption optimization.
+- Extended physical vehicle testing.
+
+## Hardware Safety
+
+The ESP32-S3 uses 3.3 V logic. All connected components must be checked for voltage compatibility, appropriate pin assignments and communication interface requirements.
+
+Potential I²C address conflicts should be resolved before integrating multiple sensors.
+
+The wheel magnet and stationary Hall-effect sensor must be securely mounted. Hardware components should be bench-tested before installation on a moving vehicle.
+
+## Author
+
+**Chukwu John Okike**
+
+Computer Science and Technology
+
+Zhejiang University of Technology
+
+Research interests: Embedded Systems, Cybersecurity, Artificial Intelligence, IoT and Software Development.
+
+GitHub: [Chuks400](https://github.com/Chuks400)
+
+## Academic Publication
+
+DriveTrace is archived on Zenodo for academic reference and scholarly citation.
+
+**DOI:** [10.5281/zenodo.24545276](https://doi.org/10.5281/zenodo.24545276)
+
+## Project Vision
+
+DriveTrace explores how affordable embedded hardware, intelligent sensor integration and secure data recording can contribute to more transparent, reliable and accessible vehicle monitoring systems.
